@@ -31,6 +31,10 @@ public class CheatPresenter implements CheatContract.Presenter {
     state = new CheatState();
 
     // TODO: include code if necessary
+    // reset state to tests
+    state.buttonEnabled = true;
+    state.answerCheated = false;
+    state.answer = model.getAnswerEmptyText();
   }
 
   @Override
@@ -38,6 +42,7 @@ public class CheatPresenter implements CheatContract.Presenter {
     Log.e(TAG, "onRecreateCalled");
 
     // TODO: include code if necessary
+    state = mediator.getCheatState();
   }
 
   @Override
@@ -45,6 +50,10 @@ public class CheatPresenter implements CheatContract.Presenter {
     Log.e(TAG, "onResumeCalled");
 
     // TODO: include code if necessary
+    QuestionToCheatState savedState = mediator.getQuestionToCheatState();
+    if (savedState != null) {
+      model.setCorrectAnswer(savedState.answer);
+    }
 
     // update the view
     view.get().displayAnswerData(state);
@@ -56,6 +65,7 @@ public class CheatPresenter implements CheatContract.Presenter {
     Log.e(TAG, "onPauseCalled");
 
     // TODO: include code if necessary
+    mediator.setCheatState(state);
   }
 
   @Override
@@ -69,6 +79,8 @@ public class CheatPresenter implements CheatContract.Presenter {
     Log.e(TAG, "onBackButtonPressed");
 
     // TODO: include code if necessary
+    mediator.setCheatToQuestionState(new CheatToQuestionState(state.answerCheated));
+    view.get().finishView();
   }
 
   @Override
@@ -77,6 +89,17 @@ public class CheatPresenter implements CheatContract.Presenter {
 
     //option=1 => yes, option=0 => no
     // TODO: include code if necessary
+    if (option == 1) { // YES
+      state.answerCheated = true;
+      state.buttonEnabled = false;
+      state.answer = model.getCorrectAnswer();
+    } else { // NO
+      state.answerCheated = false;
+      onBackButtonPressed();
+      return;
+    }
+
+    view.get().displayAnswerData(state);
   }
 
 

@@ -29,6 +29,18 @@ public class QuestionPresenter implements QuestionContract.Presenter {
     state = new QuestionState();
 
     // TODO: include code if necessary
+    state.quizIndex = model.getQuizIndex();
+    state.question = model.getQuestion();
+    state.option1 = model.getOption1();
+    state.option2 = model.getOption2();
+    state.option3 = model.getOption3();
+    state.result = model.getEmptyResultText();
+
+    state.answerCheated = false;
+    state.optionClicked = false;
+    state.option = 0;
+
+    disableNextButton();
   }
 
 
@@ -37,6 +49,8 @@ public class QuestionPresenter implements QuestionContract.Presenter {
     Log.e(TAG, "onRecreatedCalled");
 
     // TODO: include code if necessary
+    state = mediator.getQuestionState();
+    model.setQuizIndex(state.quizIndex);
   }
 
 
@@ -45,6 +59,24 @@ public class QuestionPresenter implements QuestionContract.Presenter {
     Log.e(TAG, "onResumeCalled");
 
     // TODO: include code if necessary
+    CheatToQuestionState savedState = mediator.getCheatToQuestionState();
+    if (savedState != null) {
+      state.answerCheated = savedState.answerCheated;
+    }
+
+    if (state.answerCheated) {
+      if (!model.hasQuizFinished()) {
+        onNextButtonClicked();
+        return;
+      } else {
+        state.optionEnabled = false;
+        state.option1Enabled = false;
+        state.option2Enabled = false;
+        state.option3Enabled = false;
+        state.nextEnabled = false;
+        state.cheatEnabled = true;
+      }
+    }
 
     // update the view
     view.get().displayQuestionData(state);
@@ -57,7 +89,8 @@ public class QuestionPresenter implements QuestionContract.Presenter {
     Log.e(TAG, "onPauseCalled");
 
     // TODO: include code if necessary
-
+    state.quizIndex = model.getQuizIndex();
+    mediator.setQuestionState(state);
   }
 
   @Override
@@ -70,6 +103,25 @@ public class QuestionPresenter implements QuestionContract.Presenter {
     Log.e(TAG, "onOptionButtonClicked");
 
     // TODO: include code if necessary
+    state.optionClicked = true;
+    state.option = option;
+
+    boolean isCorrect = model.isCorrectOption(option);
+    if (isCorrect) {
+      state.result = model.getCorrectResultText();
+      state.cheatEnabled = false;
+    } else {
+      state.result = model.getIncorrectResultText();
+      state.cheatEnabled = true;
+    }
+
+    state.optionEnabled = false;
+    state.option1Enabled = false;
+    state.option2Enabled = false;
+    state.option3Enabled = false;
+    state.nextEnabled = !model.hasQuizFinished();
+
+    view.get().displayQuestionData(state);
   }
 
   @Override
@@ -77,6 +129,23 @@ public class QuestionPresenter implements QuestionContract.Presenter {
     Log.e(TAG, "onNextButtonClicked");
 
     // TODO: include code if necessary
+    model.incrQuizIndex();
+    state.quizIndex = model.getQuizIndex();
+    state.question = model.getQuestion();
+    state.option1 = model.getOption1();
+    state.option2 = model.getOption2();
+    state.option3 = model.getOption3();
+    state.result = model.getEmptyResultText();
+
+    state.answerCheated = false;
+    state.optionClicked = false;
+    state.option = 0;
+
+    disableNextButton();
+
+    if (view.get() != null) {
+      view.get().displayQuestionData(state);
+    }
   }
 
   @Override
@@ -84,8 +153,18 @@ public class QuestionPresenter implements QuestionContract.Presenter {
     Log.e(TAG, "onCheatButtonClicked");
 
     // TODO: include code if necessary
+    mediator.setQuestionToCheatState(new QuestionToCheatState(model.getCorrectAnswer()));
+    view.get().navigateToCheatScreen();
   }
 
+  private void disableNextButton() {
+    state.optionEnabled = true;
+    state.option1Enabled = true;
+    state.option2Enabled = true;
+    state.option3Enabled = true;
+    state.cheatEnabled = true;
+    state.nextEnabled = false;
+  }
 
   @Override
   public void injectView(WeakReference<QuestionContract.View> view) {

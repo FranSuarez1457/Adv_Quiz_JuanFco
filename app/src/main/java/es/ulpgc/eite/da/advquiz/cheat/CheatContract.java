@@ -4,14 +4,14 @@ import java.lang.ref.WeakReference;
 
 public interface CheatContract {
 
-  interface View {
+  public interface View {
     void injectPresenter(Presenter presenter);
 
     void displayAnswerData(CheatViewModel viewModel);
     void finishView();
   }
 
-  interface Presenter {
+  public interface Presenter {
     void injectView(WeakReference<View> view);
     void injectModel(Model model);
 
@@ -19,14 +19,14 @@ public interface CheatContract {
     void onCreateCalled();
     void onRecreateCalled();
 
-      void onPauseCalled();
+    void onPauseCalled();
 
-      void onDestroyCalled();
+    void onDestroyCalled();
     void onBackButtonPressed();
     void onWarningButtonClicked(int option);
   }
 
-  interface Model {
+  public interface Model {
     String getCorrectAnswer();
     void setCorrectAnswer(String answer);
 
