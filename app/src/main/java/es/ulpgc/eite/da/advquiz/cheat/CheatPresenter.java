@@ -31,7 +31,6 @@ public class CheatPresenter implements CheatContract.Presenter {
     state = new CheatState();
 
     // TODO: include code if necessary
-    // reset state to tests
     state.buttonEnabled = true;
     state.answerCheated = false;
     state.answer = model.getAnswerEmptyText();
@@ -52,7 +51,19 @@ public class CheatPresenter implements CheatContract.Presenter {
     // TODO: include code if necessary
     QuestionToCheatState savedState = mediator.getQuestionToCheatState();
     if (savedState != null) {
-      model.setCorrectAnswer(savedState.answer);
+      state.correctAnswer = savedState.answer;
+    }
+
+    // Sincronizar modelo con el estado persistido
+    model.setCorrectAnswer(state.correctAnswer);
+
+    // Garantizar que la vista muestre lo correcto tras rotar
+    if (state.answerCheated) {
+      state.answer = state.correctAnswer;
+      state.buttonEnabled = false;
+    } else {
+      state.answer = model.getAnswerEmptyText();
+      state.buttonEnabled = true;
     }
 
     // update the view

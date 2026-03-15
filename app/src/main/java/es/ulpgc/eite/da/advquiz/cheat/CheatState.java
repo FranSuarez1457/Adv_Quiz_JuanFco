@@ -6,4 +6,5 @@ public class CheatState extends CheatViewModel {
 
   // TODO: include code if necessary
   public boolean answerCheated;
+  public String correctAnswer;
 }
